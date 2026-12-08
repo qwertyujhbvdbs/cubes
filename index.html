@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telegram Dice App</title>
+  <style>
+    :root {
+      --bg-color: #17212b;
+      --secondary-bg: #232e3c;
+      --text-color: #f5f5f5;
+      --hint-color: #708499;
+      --accent-color: #5288c1;
+      --dice-bg: #2b5278;
+      --dice-border: #3d6a96;
+      --dot-color: #ffffff;
+    }
+
+    body.light-theme {
+      --bg-color: #f4f4f5;
+      --secondary-bg: #ffffff;
+      --text-color: #000000;
+      --hint-color: #707579;
+      --accent-color: #3390ec;
+      --dice-bg: #3390ec;
+      --dice-border: #5aa7f2;
+      --dot-color: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Шапка в стиле Telegram */
+    header {
+      background-color: var(--secondary-bg);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+      z-index: 10;
+    }
+
+    .chat-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #5288c1, #3390ec);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+      color: white;
+    }
+
+    .title-group h1 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .title-group span {
+      font-size: 13px;
+      color: var(--accent-color);
+    }
+
+    .theme-btn {
+      background: none;
+      border: 1px solid var(--hint-color);
+      color: var(--text-color);
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .theme-btn:active {
+      opacity: 0.7;
+    }
+
+    /* Основная область с кубиком */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      padding: 20px;
+    }
+
+    /* 3D Сцена */
+    .scene {
+      width: 120px;
+      height: 120px;
+      perspective: 600px;
+      cursor: pointer;
+    }
+
+    .scene.locked {
+      cursor: not-allowed;
+    }
+
+    .cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-20deg) rotateY(25deg);
+      transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .face {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      background: var(--dice-bg);
+      border: 2px solid var(--dice-border);
+      border-radius: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 18px;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      background-color: var(--dot-color);
+      border-radius: 50%;
+      align-self: center;
+      justify-self: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Позиционирование граней */
+    .front  { transform: rotateY(0deg) translateZ(60px); }
+    .back   { transform: rotateY(180deg) translateZ(60px); }
+    .right  { transform: rotateY(90deg) translateZ(60px); }
+    .left   { transform: rotateY(-90deg) translateZ(60px); }
+    .top    { transform: rotateX(90deg) translateZ(60px); }
+    .bottom { transform: rotateX(-90deg) translateZ(60px); }
+
+    /* Расположение точек на гранях */
+    /* 1 */
+    .front .dot:nth-child(1) { grid-area: 2 / 2; }
+    /* 6 */
+    .back .dot:nth-child(1) { grid-area: 1 / 1; }
+    .back .dot:nth-child(2) { grid-area: 1 / 3; }
+    .back .dot:nth-child(3) { grid-area: 2 / 1; }
+    .back .dot:nth-child(4) { grid-area: 2 / 3; }
+    .back .dot:nth-child(5) { grid-area: 3 / 1; }
+    .back .dot:nth-child(6) { grid-area: 3 / 3; }
+    /* 3 */
+    .right .dot:nth-child(1) { grid-area: 1 / 1; }
+    .right .dot:nth-child(2) { grid-area: 2 / 2; }
+    .right .dot:nth-child(3) { grid-area: 3 / 3; }
+    /* 4 */
+    .left .dot:nth-child(1) { grid-area: 1 / 1; }
+    .left .dot:nth-child(2) { grid-area: 1 / 3; }
+    .left .dot:nth-child(3) { grid-area: 3 / 1; }
+    .left .dot:nth-child(4) { grid-area: 3 / 3; }
+    /* 2 */
+    .top .dot:nth-child(1) { grid-area: 1 / 1; }
+    .top .dot:nth-child(2) { grid-area: 3 / 3; }
+    /* 5 */
+    .bottom .dot:nth-child(1) { grid-area: 1 / 1; }
+    .bottom .dot:nth-child(2) { grid-area: 1 / 3; }
+    .bottom .dot:nth-child(3) { grid-area: 2 / 2; }
+    .bottom .dot:nth-child(4) { grid-area: 3 / 1; }
+    .bottom .dot:nth-child(5) { grid-area: 3 / 3; }
+
+    /* Подсказка-бабл в стиле сообщения Telegram */
+    .status-bubble {
+      background-color: var(--secondary-bg);
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      color: var(--text-color);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+      transition: opacity 0.2s;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="chat-info">
+      <div class="avatar">🎲</div>
+      <div class="title-group">
+        <h1>Telegram Dice</h1>
+        <span id="botStatus">бот</span>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeToggle">Светлая тема</button>
+  </header>
+
+  <main>
+    <div class="scene" id="scene">
+      <div class="cube" id="cube">
+        <div class="face front"><div class="dot"></div></div>
+        <div class="face back">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="face right">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="face left">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="face top">
+          <div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="face bottom">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bubble" id="statusText">Нажми на кубик, чтобы бросить</div>
+  </main>
+
+  <script>
+    const scene = document.getElementById('scene');
+    const cube = document.getElementById('cube');
+    const statusText = document.getElementById('statusText');
+    const botStatus = document.getElementById('botStatus');
+    const themeToggle = document.getElementById('themeToggle');
+
+    let isSpinning = false;
+    let currentX = -20;
+    let currentY = 25;
+
+    // Углы для каждого значения кубика (1-6)
+    const faceRotations = {
+      1: { x: 0,   y: 0 },
+      6: { x: 0,   y: 180 },
+      3: { x: 0,   y: -90 },
+      4: { x: 0,   y: 90 },
+      2: { x: -90, y: 0 },
+      5: { x: 90,  y: 0 }
+    };
+
+    scene.addEventListener('click', () => {
+      // Жесткая блокировка: если кубик уже крутится, игнорируем нажатие
+      if (isSpinning) return;
+
+      isSpinning = true;
+      scene.classList.add('locked');
+      statusText.textContent = 'Кубик крутится...';
+      botStatus.textContent = 'печатает...';
+
+      // Выбираем случайное число от 1 до 6
+      const result = Math.floor(Math.random() * 6) + 1;
+      const target = faceRotations[result];
+
+      // Добавляем несколько полных оборотов (минимум 3-4) для красивой анимации
+      const extraSpinsX = (Math.floor(Math.random() * 2) + 3) * 360;
+      const extraSpinsY = (Math.floor(Math.random() * 2) + 3) * 360;
+
+      // Вычисляем финальный угол так, чтобы грань встала ровно
+      currentX = currentX - (currentX % 360) + extraSpinsX + target.x;
+      currentY = currentY - (currentY % 360) + extraSpinsY + target.y;
+
+      cube.style.transform = `rotateX(${currentX}deg) rotateY(${currentY}deg)`;
+
+      // Разблокируем кубик только после завершения CSS-анимации
+      const onTransitionEnd = (e) => {
+        if (e.propertyName !== 'transform') return;
+        cube.removeEventListener('transitionend', onTransitionEnd);
+        
+        isSpinning = false;
+        scene.classList.remove('locked');
+        statusText.textContent = `Выпало: ${result}`;
+        botStatus.textContent = 'бот';
+      };
+
+      cube.addEventListener('transitionend', onTransitionEnd);
+    });
+
+    // Переключение темной и светлой темы Telegram
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light-theme');
+      const isLight = document.body.classList.contains('light-theme');
+      themeToggle.textContent = isLight ? 'Темная тема' : 'Светлая тема';
+    });
+  </script>
+</body>
+</html>
