@@ -5,111 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Telegram Dice</title>
   <style>
-    :root {
-      --bg: #17212b;
-      --sec: #232e3c;
-      --txt: #f5f5f5;
-      --hint: #708499;
-      --acc: #5288c1;
-    }
-    body.light {
-      --bg: #f4f4f5;
-      --sec: #ffffff;
-      --txt: #000000;
-      --hint: #707579;
-      --acc: #3390ec;
-    }
+    :root { --bg: #0e1621; --sec: #17212b; --txt: #f5f5f5; --hint: #708499; --acc: #5288c1; }
+    body.light { --bg: #e7ebf0; --sec: #fff; --txt: #000; --hint: #707579; --acc: #3390ec; }
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--txt);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
-      transition: background 0.3s, color 0.3s;
-    }
-    header {
-      background: var(--sec);
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--txt); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header { background: var(--sec); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; }
     .info { display: flex; align-items: center; gap: 12px; }
-    .ava {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: linear-gradient(135deg, #5288c1, #3390ec);
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
-    }
-    h1 { font-size: 16px; font-weight: 600; }
+    .ava { width: 40px; height: 40px; border-radius: 50%; background: #3390ec; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    h1 { font-size: 16px; }
     .sub { font-size: 13px; color: var(--acc); }
-    button {
-      background: none; border: 1px solid var(--hint); color: var(--txt);
-      padding: 6px 12px; border-radius: 16px; font-size: 13px; cursor: pointer;
-    }
-    main {
-      flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 55px;
-    }
-    .stage {
-      position: relative; width: 150px; height: 150px;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .stage.locked { cursor: default; }
-    .shadow {
-      position: absolute; bottom: -22px; width: 104px; height: 22px;
-      background: radial-gradient(ellipse, rgba(0,0,0,0.45) 0%, transparent 72%);
-      border-radius: 50%; pointer-events: none;
-    }
-    .box { width: 116px; height: 116px; perspective: 800px; }
-    .cube {
-      width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
-      transform: rotateX(-16deg) rotateY(22deg) rotateZ(-4deg);
-    }
-    .core, .face { position: absolute; backface-visibility: hidden; }
-    .core { width: 100px; height: 100px; top: 8px; left: 8px; background: #dce1e8; }
-    .face {
-      width: 116px; height: 116px;
-      background: linear-gradient(145deg, #fff 0%, #f0f3f7 65%, #dce2ea 100%);
-      border: 1.5px solid #fff; border-radius: 25px;
-      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-      padding: 18px;
-      box-shadow: inset 0 3px 6px rgba(255,255,255,0.95), inset 0 -5px 10px rgba(155,168,185,0.45);
-    }
-    .dot {
-      width: 20px; height: 20px; border-radius: 50%; align-self: center; justify-self: center;
-      background: radial-gradient(circle at 35% 35%, #3c424a, #181b20 85%);
-      box-shadow: inset 0 2px 3px rgba(0,0,0,0.8), 0 1px 1px rgba(255,255,255,0.9);
-    }
-    .red .dot {
-      width: 28px; height: 28px;
-      background: radial-gradient(circle at 35% 35%, #ff635c, #d62828 85%);
-      box-shadow: inset 0 2px 4px rgba(110,0,0,0.6), 0 1px 1px rgba(255,255,255,0.9);
-    }
-    .bubble {
-      background: var(--sec); padding: 10px 18px; border-radius: 16px;
-      font-size: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-    }
-    @keyframes bounce {
-      0% { transform: translateY(0) scale(1); }
-      26% { transform: translateY(-80px) scale(1.12); }
-      54% { transform: translateY(0) scale(0.95); }
-      72% { transform: translateY(-24px) scale(1.03); }
-      86% { transform: translateY(0) scale(0.98); }
-      94% { transform: translateY(-5px) scale(1); }
-      100% { transform: translateY(0) scale(1); }
-    }
-    @keyframes shd {
-      0%, 100% { transform: scale(1); opacity: 0.85; }
-      26% { transform: scale(0.5); opacity: 0.3; }
-      54% { transform: scale(1.08); opacity: 0.9; }
-      72% { transform: scale(0.78); opacity: 0.55; }
-    }
-    .run-b { animation: bounce 1.55s ease-out forwards; }
-    .run-s { animation: shd 1.55s ease-out forwards; }
+    button { background: none; border: 1px solid var(--hint); color: var(--txt); padding: 6px 12px; border-radius: 16px; font-size: 13px; cursor: pointer; }
+    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+    canvas { cursor: pointer; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.25)); }
+    canvas.locked { cursor: default; }
+    .bubble { background: var(--sec); padding: 10px 18px; border-radius: 16px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -121,92 +30,108 @@
     <button id="theme">Светлая тема</button>
   </header>
   <main>
-    <div class="stage" id="stage">
-      <div class="shadow" id="shd"></div>
-      <div class="box" id="box"><div class="cube" id="cube"></div></div>
-    </div>
-    <div class="bubble" id="msg">Нажми на кубик, чтобы бросить</div>
+    <canvas id="cv" width="240" height="240"></canvas>
+    <div class="bubble" id="msg">Нажми на кубик</div>
   </main>
   <script>
-    const cube = document.getElementById('cube');
-    const stage = document.getElementById('stage');
-    const box = document.getElementById('box');
-    const shd = document.getElementById('shd');
-    const msg = document.getElementById('msg');
-    const theme = document.getElementById('theme');
-
-    const faces = [
-      { tr: 'rotateY(0deg)', dots: ['2/2'], cls: 'red' },
-      { tr: 'rotateX(90deg)', dots: ['1/1', '3/3'] },
-      { tr: 'rotateY(90deg)', dots: ['1/1', '2/2', '3/3'] },
-      { tr: 'rotateY(-90deg)', dots: ['1/1', '1/3', '3/1', '3/3'] },
-      { tr: 'rotateX(-90deg)', dots: ['1/1', '1/3', '2/2', '3/1', '3/3'] },
-      { tr: 'rotateY(180deg)', dots: ['1/1', '1/3', '2/1', '2/3', '3/1', '3/3'] }
+    const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), msg = document.getElementById('msg'), theme = document.getElementById('theme');
+    let spinning = false, result = 1, startTime = 0;
+    const duration = 1750;
+    const V = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+    const F = [
+      { i:[4,5,6,7], v:1, c:'#f3f5f8' }, { i:[1,0,3,2], v:6, c:'#e2e6ec' },
+      { i:[5,1,2,6], v:3, c:'#cfd5df' }, { i:[0,4,7,3], v:4, c:'#dce1e9' },
+      { i:[0,1,5,4], v:2, c:'#ffffff' }, { i:[7,6,2,3], v:5, c:'#c5ccd8' }
     ];
-
-    faces.forEach(f => {
-      const c = document.createElement('div');
-      c.className = 'core';
-      c.style.transform = `${f.tr} translateZ(50px)`;
-      cube.appendChild(c);
-
-      const el = document.createElement('div');
-      el.className = `face ${f.cls || ''}`;
-      el.style.transform = `${f.tr} translateZ(58px)`;
-      f.dots.forEach(pos => {
-        const d = document.createElement('div');
-        d.className = 'dot';
-        d.style.gridArea = pos;
-        el.appendChild(d);
-      });
-      cube.appendChild(el);
-    });
-
-    const targets = {
-      1: { x: -12, y: 14, z: -3 },
-      2: { x: -102, y: 12, z: -14 },
-      3: { x: -12, y: -76, z: -3 },
-      4: { x: -12, y: 104, z: 3 },
-      5: { x: 78, y: -12, z: 14 },
-      6: { x: -12, y: 194, z: 3 }
+    const D = {
+      1:[[0,0]], 2:[[-.45,-.45],[.45,.45]], 3:[[-.48,-.48],[0,0],[.48,.48]],
+      4:[[-.45,-.45],[.45,-.45],[-.45,.45],[.45,.45]], 5:[[-.45,-.45],[.45,-.45],[0,0],[-.45,.45],[.45,.45]],
+      6:[[-.45,-.48],[.45,-.48],[-.45,0],[.45,0],[-.45,.48],[.45,.48]]
     };
+    const T = {
+      1:{x:-.42,y:.52,z:.12}, 2:{x:1.15,y:.45,z:-.35}, 3:{x:-.42,y:-1.05,z:.12},
+      4:{x:-.42,y:2.09,z:-.12}, 5:{x:-1.99,y:.45,z:.35}, 6:{x:-.42,y:3.66,z:-.12}
+    };
+    let cur = {...T[1]}, st = {...cur}, en = {...cur};
 
-    let spinning = false, rx = -16, ry = 22, rz = -4;
+    function rot([x,y,z], ax, ay, az) {
+      let y1 = y*Math.cos(ax)-z*Math.sin(ax), z1 = y*Math.sin(ax)+z*Math.cos(ax);
+      let x2 = x*Math.cos(ay)+z1*Math.sin(ay), z2 = -x*Math.sin(ay)+z1*Math.cos(ay);
+      return [x2*Math.cos(az)-y1*Math.sin(az), x2*Math.sin(az)+y1*Math.cos(az), z2];
+    }
 
-    stage.onclick = () => {
+    function poly(pts, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const p0 = pts[(i+3)%4], p1 = pts[i], p2 = pts[(i+1)%4];
+        const v1 = [p0[0]-p1[0], p0[1]-p1[1]], v2 = [p2[0]-p1[0], p2[1]-p1[1]];
+        const l1 = Math.hypot(...v1), l2 = Math.hypot(...v2), rad = Math.min(r, l1*.3, l2*.3);
+        const s = [p1[0]+v1[0]/l1*rad, p1[1]+v1[1]/l1*rad], e = [p1[0]+v2[0]/l2*rad, p1[1]+v2[1]/l2*rad];
+        i ? ctx.lineTo(...s) : ctx.moveTo(...s);
+        ctx.quadraticCurveTo(p1[0], p1[1], ...e);
+      }
+      ctx.closePath();
+    }
+
+    function render(t) {
+      ctx.clearRect(0, 0, 240, 240);
+      const bounce = spinning ? Math.abs(Math.sin(t*Math.PI*2.5))*(1-t)*42 : 0;
+      const sc = 42 + (spinning ? Math.sin(t*Math.PI)*5 : 0);
+      const cx = 120, cy = 126 - bounce;
+      const proj = V.map(v => { const r = rot(v, cur.x, cur.y, cur.z); return [cx+r[0]*sc, cy+r[1]*sc, r[2]]; });
+
+      F.map(f => {
+        const pts = f.i.map(k => proj[k]);
+        const cross = (pts[1][0]-pts[0][0])*(pts[2][1]-pts[0][1]) - (pts[1][1]-pts[0][1])*(pts[2][0]-pts[0][0]);
+        return { ...f, pts, cross, z: pts.reduce((s,p)=>s+p[2],0) };
+      }).filter(f => f.cross > 0).sort((a,b) => a.z - b.z).forEach(f => {
+        poly(f.pts, 10);
+        ctx.fillStyle = f.c; ctx.fill();
+        ctx.lineWidth = 4.5; ctx.strokeStyle = '#9aa3b2'; ctx.stroke();
+        if (!spinning || Math.sin(t*Math.PI) < 0.72) {
+          D[f.v].forEach(([u,v]) => {
+            const tx = f.pts[0][0]+(f.pts[1][0]-f.pts[0][0])*(u*.5+.5), ty = f.pts[0][1]+(f.pts[1][1]-f.pts[0][1])*(u*.5+.5);
+            const bx = f.pts[3][0]+(f.pts[2][0]-f.pts[3][0])*(u*.5+.5), by = f.pts[3][1]+(f.pts[2][1]-f.pts[3][1])*(u*.5+.5);
+            ctx.beginPath();
+            ctx.arc(tx+(bx-tx)*(v*.5+.5), ty+(by-ty)*(v*.5+.5), f.v===1?6.5:4.8, 0, Math.PI*2);
+            ctx.fillStyle = f.v===1 ? '#e53935' : '#1c2026'; ctx.fill();
+          });
+        }
+      });
+
+      if (spinning && t > 0.05 && t < 0.85) {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(t*7);
+        ctx.strokeStyle = `rgba(20,23,28,${Math.sin((t-.05)/.8*Math.PI)*.9})`;
+        ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+        [[54,-.4,.7],[56,2.1,3.1],[34,.8,1.9],[24,3.6,4.8]].forEach(([r,a,b]) => { ctx.beginPath(); ctx.arc(0,0,r,a,b); ctx.stroke(); });
+        ctx.restore();
+      }
+    }
+
+    function anim(now) {
+      if (!spinning) return;
+      const p = Math.min((now - startTime) / duration, 1), e = 1 - Math.pow(1 - p, 4);
+      cur.x = st.x + (en.x - st.x) * e; cur.y = st.y + (en.y - st.y) * e; cur.z = st.z + (en.z - st.z) * e;
+      render(p);
+      if (p < 1) requestAnimationFrame(anim);
+      else { spinning = false; cv.classList.remove('locked'); msg.textContent = `Выпало: ${result}`; }
+    }
+
+    cv.onclick = () => {
       if (spinning) return;
-      spinning = true;
-      stage.classList.add('locked');
-      msg.textContent = 'Бросок...';
-
-      const res = Math.floor(Math.random() * 6) + 1;
-      const t = targets[res];
-      const sp = () => (Math.floor(Math.random() * 2) + 3) * 360;
-
-      rx = rx - (rx % 360) + sp() + t.x;
-      ry = ry - (ry % 360) + sp() + t.y;
-      rz = rz - (rz % 360) + (Math.random() > 0.5 ? 360 : -360) + t.z;
-
-      cube.style.transition = 'transform 1.55s cubic-bezier(0.16, 1, 0.3, 1)';
-      cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
-
-      box.classList.remove('run-b');
-      shd.classList.remove('run-s');
-      void box.offsetWidth;
-      box.classList.add('run-b');
-      shd.classList.add('run-s');
-
-      setTimeout(() => {
-        spinning = false;
-        stage.classList.remove('locked');
-        msg.textContent = `Выпало: ${res}`;
-      }, 1550);
+      spinning = true; cv.classList.add('locked'); msg.textContent = 'Бросок...';
+      result = Math.floor(Math.random() * 6) + 1;
+      const tg = T[result], sp = Math.PI * 6;
+      st = { x: cur.x % (Math.PI*2), y: cur.y % (Math.PI*2), z: cur.z % (Math.PI*2) };
+      en = { x: tg.x + sp, y: tg.y + sp, z: tg.z + Math.PI*2 };
+      startTime = performance.now(); requestAnimationFrame(anim);
     };
 
     theme.onclick = () => {
       document.body.classList.toggle('light');
       theme.textContent = document.body.classList.contains('light') ? 'Темная тема' : 'Светлая тема';
     };
+    render(1);
   </script>
 </body>
 </html>
