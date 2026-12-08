@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Telegram Dice App</title>
+  <title>Telegram Dice</title>
   <style>
     :root {
       --bg-color: #17212b;
@@ -11,9 +11,6 @@
       --text-color: #f5f5f5;
       --hint-color: #708499;
       --accent-color: #5288c1;
-      --dice-bg: #2b5278;
-      --dice-border: #3d6a96;
-      --dot-color: #ffffff;
     }
 
     body.light-theme {
@@ -22,9 +19,6 @@
       --text-color: #000000;
       --hint-color: #707579;
       --accent-color: #3390ec;
-      --dice-bg: #3390ec;
-      --dice-border: #5aa7f2;
-      --dot-color: #ffffff;
     }
 
     * {
@@ -101,100 +95,156 @@
       opacity: 0.7;
     }
 
-    /* Основная область с кубиком */
+    /* Основная область */
     main {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 36px;
+      gap: 48px;
       padding: 20px;
     }
 
-    /* 3D Сцена */
-    .scene {
-      width: 120px;
-      height: 120px;
-      perspective: 600px;
+    /* Сцена с тенью на полу как в стикере Telegram */
+    .stage {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
 
-    .scene.locked {
-      cursor: not-allowed;
+    .stage.locked {
+      cursor: default;
     }
 
+    .floor-shadow {
+      position: absolute;
+      bottom: -18px;
+      width: 96px;
+      height: 22px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 72%);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: transform 0.2s;
+    }
+
+    /* Контейнер подпрыгивания */
+    .bounce-wrapper {
+      width: 112px;
+      height: 112px;
+      perspective: 750px;
+    }
+
+    /* Моделька кубика в стиле Telegram */
     .cube {
       width: 100%;
       height: 100%;
       position: relative;
       transform-style: preserve-3d;
-      transform: rotateX(-20deg) rotateY(25deg);
-      transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      /* Легкий изометрический угол в покое, как в стикере TG */
+      transform: rotateX(-16deg) rotateY(22deg) rotateZ(-4deg);
     }
 
     .face {
       position: absolute;
-      width: 120px;
-      height: 120px;
-      background: var(--dice-bg);
-      border: 2px solid var(--dice-border);
-      border-radius: 22px;
+      width: 112px;
+      height: 112px;
+      /* Белый глянцевый градиент и мягкие блики как у стикера Telegram */
+      background: linear-gradient(145deg, #ffffff 0%, #f1f3f6 65%, #dfe4ea 100%);
+      border: 1.5px solid #ffffff;
+      border-radius: 24px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
       padding: 18px;
-      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.2);
+      box-shadow:
+        inset 0 3px 6px rgba(255, 255, 255, 0.95),
+        inset 0 -5px 10px rgba(160, 172, 188, 0.45),
+        0 0 1px rgba(0, 0, 0, 0.25);
+      backface-visibility: hidden;
     }
 
+    /* Внутренняя заглушка, чтобы при вращении не просвечивали щели скругленных углов */
+    .core {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      top: 8px;
+      left: 8px;
+      background: #e2e6ec;
+      transform-style: preserve-3d;
+    }
+    .core-f { transform: translateZ(48px); }
+    .core-b { transform: rotateY(180deg) translateZ(48px); }
+    .core-r { transform: rotateY(90deg) translateZ(48px); }
+    .core-l { transform: rotateY(-90deg) translateZ(48px); }
+    .core-t { transform: rotateX(90deg) translateZ(48px); }
+    .core-bt { transform: rotateX(-90deg) translateZ(48px); }
+
+    /* Вдавленные точки */
     .dot {
-      width: 18px;
-      height: 18px;
-      background-color: var(--dot-color);
+      width: 19px;
+      height: 19px;
+      background: radial-gradient(circle at 35% 35%, #3a3f47 0%, #1c1f24 85%);
       border-radius: 50%;
       align-self: center;
       justify-self: center;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      box-shadow:
+        inset 0 2px 3px rgba(0, 0, 0, 0.75),
+        0 1px 1px rgba(255, 255, 255, 0.9);
     }
 
-    /* Позиционирование граней */
-    .front  { transform: rotateY(0deg) translateZ(60px); }
-    .back   { transform: rotateY(180deg) translateZ(60px); }
-    .right  { transform: rotateY(90deg) translateZ(60px); }
-    .left   { transform: rotateY(-90deg) translateZ(60px); }
-    .top    { transform: rotateX(90deg) translateZ(60px); }
-    .bottom { transform: rotateX(-90deg) translateZ(60px); }
+    /* Фирменная крупная красная точка на единице как в Telegram */
+    .front .dot {
+      width: 26px;
+      height: 26px;
+      background: radial-gradient(circle at 35% 35%, #ff5e57 0%, #d63031 85%);
+      box-shadow:
+        inset 0 2px 4px rgba(120, 0, 0, 0.55),
+        0 1px 1px rgba(255, 255, 255, 0.9);
+    }
 
-    /* Расположение точек на гранях */
-    /* 1 */
+    /* Позиционирование граней (половина от 112px = 56px) */
+    .front  { transform: rotateY(0deg) translateZ(56px); }
+    .back   { transform: rotateY(180deg) translateZ(56px); }
+    .right  { transform: rotateY(90deg) translateZ(56px); }
+    .left   { transform: rotateY(-90deg) translateZ(56px); }
+    .top    { transform: rotateX(90deg) translateZ(56px); }
+    .bottom { transform: rotateX(-90deg) translateZ(56px); }
+
+    /* Расположение точек */
     .front .dot:nth-child(1) { grid-area: 2 / 2; }
-    /* 6 */
+
     .back .dot:nth-child(1) { grid-area: 1 / 1; }
     .back .dot:nth-child(2) { grid-area: 1 / 3; }
     .back .dot:nth-child(3) { grid-area: 2 / 1; }
     .back .dot:nth-child(4) { grid-area: 2 / 3; }
     .back .dot:nth-child(5) { grid-area: 3 / 1; }
     .back .dot:nth-child(6) { grid-area: 3 / 3; }
-    /* 3 */
+
     .right .dot:nth-child(1) { grid-area: 1 / 1; }
     .right .dot:nth-child(2) { grid-area: 2 / 2; }
     .right .dot:nth-child(3) { grid-area: 3 / 3; }
-    /* 4 */
+
     .left .dot:nth-child(1) { grid-area: 1 / 1; }
     .left .dot:nth-child(2) { grid-area: 1 / 3; }
     .left .dot:nth-child(3) { grid-area: 3 / 1; }
     .left .dot:nth-child(4) { grid-area: 3 / 3; }
-    /* 2 */
+
     .top .dot:nth-child(1) { grid-area: 1 / 1; }
     .top .dot:nth-child(2) { grid-area: 3 / 3; }
-    /* 5 */
+
     .bottom .dot:nth-child(1) { grid-area: 1 / 1; }
     .bottom .dot:nth-child(2) { grid-area: 1 / 3; }
     .bottom .dot:nth-child(3) { grid-area: 2 / 2; }
     .bottom .dot:nth-child(4) { grid-area: 3 / 1; }
     .bottom .dot:nth-child(5) { grid-area: 3 / 3; }
 
-    /* Подсказка-бабл в стиле сообщения Telegram */
+    /* Бабл сообщения Telegram */
     .status-bubble {
       background-color: var(--secondary-bg);
       padding: 10px 18px;
@@ -202,7 +252,6 @@
       font-size: 14px;
       color: var(--text-color);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-      transition: opacity 0.2s;
     }
   </style>
 </head>
@@ -213,32 +262,44 @@
       <div class="avatar">🎲</div>
       <div class="title-group">
         <h1>Telegram Dice</h1>
-        <span id="botStatus">бот</span>
+        <span>бот</span>
       </div>
     </div>
     <button class="theme-btn" id="themeToggle">Светлая тема</button>
   </header>
 
   <main>
-    <div class="scene" id="scene">
-      <div class="cube" id="cube">
-        <div class="face front"><div class="dot"></div></div>
-        <div class="face back">
-          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-        </div>
-        <div class="face right">
-          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-        </div>
-        <div class="face left">
-          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
-        </div>
-        <div class="face top">
-          <div class="dot"></div><div class="dot"></div>
-        </div>
-        <div class="face bottom">
-          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-          <div class="dot"></div><div class="dot"></div>
+    <div class="stage" id="stage">
+      <div class="floor-shadow" id="shadow"></div>
+      <div class="bounce-wrapper" id="bounceWrapper">
+        <div class="cube" id="cube">
+          <!-- Внутренний объем, чтобы углы были литыми -->
+          <div class="core core-f"></div>
+          <div class="core core-b"></div>
+          <div class="core core-r"></div>
+          <div class="core core-l"></div>
+          <div class="core core-t"></div>
+          <div class="core core-bt"></div>
+
+          <!-- 6 граней -->
+          <div class="face front"><div class="dot"></div></div>
+          <div class="face back">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+          <div class="face right">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+          <div class="face left">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+          <div class="face top">
+            <div class="dot"></div><div class="dot"></div>
+          </div>
+          <div class="face bottom">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="dot"></div><div class="dot"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -247,69 +308,34 @@
   </main>
 
   <script>
-    const scene = document.getElementById('scene');
+    const stage = document.getElementById('stage');
     const cube = document.getElementById('cube');
+    const bounceWrapper = document.getElementById('bounceWrapper');
+    const shadow = document.getElementById('shadow');
     const statusText = document.getElementById('statusText');
-    const botStatus = document.getElementById('botStatus');
     const themeToggle = document.getElementById('themeToggle');
 
     let isSpinning = false;
-    let currentX = -20;
-    let currentY = 25;
+    let currentX = -16;
+    let currentY = 22;
+    let currentZ = -4;
 
-    // Углы для каждого значения кубика (1-6)
+    // Углы с легким живым наклоном, как при остановке стикера в Telegram
     const faceRotations = {
-      1: { x: 0,   y: 0 },
-      6: { x: 0,   y: 180 },
-      3: { x: 0,   y: -90 },
-      4: { x: 0,   y: 90 },
-      2: { x: -90, y: 0 },
-      5: { x: 90,  y: 0 }
+      1: { x: -12,  y: 14,   z: -3 },
+      6: { x: -12,  y: 194,  z: 3 },
+      3: { x: -12,  y: -76,  z: -3 },
+      4: { x: -12,  y: 104,  z: 3 },
+      2: { x: -102, y: 12,   z: -14 },
+      5: { x: 78,   y: -12,  z: 14 }
     };
 
-    scene.addEventListener('click', () => {
-      // Жесткая блокировка: если кубик уже крутится, игнорируем нажатие
+    stage.addEventListener('click', () => {
+      // Строгая блокировка пока идет анимация
       if (isSpinning) return;
 
       isSpinning = true;
-      scene.classList.add('locked');
-      statusText.textContent = 'Кубик крутится...';
-      botStatus.textContent = 'печатает...';
+      stage.classList.add('locked');
+      statusText.textContent = 'Бросок...';
 
-      // Выбираем случайное число от 1 до 6
       const result = Math.floor(Math.random() * 6) + 1;
-      const target = faceRotations[result];
-
-      // Добавляем несколько полных оборотов (минимум 3-4) для красивой анимации
-      const extraSpinsX = (Math.floor(Math.random() * 2) + 3) * 360;
-      const extraSpinsY = (Math.floor(Math.random() * 2) + 3) * 360;
-
-      // Вычисляем финальный угол так, чтобы грань встала ровно
-      currentX = currentX - (currentX % 360) + extraSpinsX + target.x;
-      currentY = currentY - (currentY % 360) + extraSpinsY + target.y;
-
-      cube.style.transform = `rotateX(${currentX}deg) rotateY(${currentY}deg)`;
-
-      // Разблокируем кубик только после завершения CSS-анимации
-      const onTransitionEnd = (e) => {
-        if (e.propertyName !== 'transform') return;
-        cube.removeEventListener('transitionend', onTransitionEnd);
-        
-        isSpinning = false;
-        scene.classList.remove('locked');
-        statusText.textContent = `Выпало: ${result}`;
-        botStatus.textContent = 'бот';
-      };
-
-      cube.addEventListener('transitionend', onTransitionEnd);
-    });
-
-    // Переключение темной и светлой темы Telegram
-    themeToggle.addEventListener('click', () => {
-      document.body.classList.toggle('light-theme');
-      const isLight = document.body.classList.contains('light-theme');
-      themeToggle.textContent = isLight ? 'Темная тема' : 'Светлая тема';
-    });
-  </script>
-</body>
-</html>
